@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Retirement Calculator | PacNorth Retirement</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:       #1a2e40;
+  --navy-mid:   #243a50;
+  --sky:        #7ab3d4;
+  --sky-light:  #a8cfe0;
+  --sky-pale:   #daedf6;
+  --gold:       #c8922a;
+  --gold-light: #dba84a;
+  --white:      #ffffff;
+  --offwhite:   #f2f5f7;
+  --border:     #d0dae0;
+  --light-gray: #e4eaed;
+  --mid-gray:   #8a9aa6;
+  --dark-gray:  #3a4a56;
+  --text:       #1e2d3a;
+  --red:        #c0392b;
+  --green:      #2a7a5a;
+}
+
+html, body {
+  font-family: 'Lato', sans-serif;
+  background: var(--offwhite);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── ACCENT BAR ── */
+.accent-bar {
+  height: 5px;
+  background: linear-gradient(90deg, var(--navy) 0%, var(--sky) 50%, var(--gold) 100%);
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--white);
+  border-bottom: 1px solid var(--light-gray);
+  padding: 0 48px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(26,46,64,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+/* ── LOGO ── */
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+/* The square P+pine SVG logo */
+.logo-mark {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+}
+
+.logo-text-group { line-height: 1; }
+.logo-text-group .brand {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--navy);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.logo-text-group .tagline {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mid-gray);
+  margin-top: 3px;
+}
+
+/* ── NAV ── */
+nav { display: flex; align-items: center; }
+nav a {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dark-gray);
+  text-decoration: none;
+  padding: 0 15px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+nav a:hover { color: var(--navy); border-bottom-color: var(--sky); }
+nav a.active { color: var(--navy); font-weight: 700; border-bottom-color: var(--gold); }
+nav a.has-dd::after { content: ' ▾'; font-size: 9px; opacity: 0.5; }
+
+nav .login-btn {
+  margin-left: 12px;
+  background: var(--navy);
+  color: var(--white) !important;
+  padding: 9px 20px !important;
+  border-radius: 3px;
+  height: auto !important;
+  border-bottom: none !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+nav .login-btn:hover { background: var(--navy-mid) !important; border-color: transparent !important; }
+
+/* ── HERO BANNER ── */
+.hero {
+  background:
+    linear-gradient(160deg, rgba(26,46,64,0.88) 0%, rgba(26,46,64,0.65) 60%, rgba(122,179,212,0.3) 100%),
+    url('https://www.pacnorthretirement.com/sites/rcroland.us1.advisor.ws/files/images/devin-h-co08dgob9s0-unsplash.jpg') center/cover no-repeat;
+  min-height: 210px;
+  display: flex;
+  align-items: center;
+  padding: 52px 48px;
+}
+
+.hero-inner { max-width: 1100px; margin: 0 auto; width: 100%; }
+
+.breadcrumb {
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.55);
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+}
+.breadcrumb a { color: rgba(255,255,255,0.55); text-decoration: none; }
+.breadcrumb a:hover { color: rgba(255,255,255,0.85); }
+.breadcrumb span { margin: 0 7px; }
+
+.hero h1 {
+  font-size: 40px;
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+.hero h1 strong { font-weight: 900; color: var(--sky-light); }
+
+.hero p {
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: rgba(255,255,255,0.7);
+  font-weight: 300;
+  max-width: 480px;
+}
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  text-align: center;
+  padding: 38px 48px 6px;
+}
+.sec-title h2 {
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--navy);
+  letter-spacing: 0.03em;
+}
+.sec-title h2 span { color: var(--sky); font-weight: 700; }
+.rule {
+  width: 52px; height: 3px;
+  background: var(--gold);
+  margin: 12px auto 0;
+  border-radius: 2px;
+}
+
+/* ── MAIN GRID ── */
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 48px 88px;
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ── PANELS ── */
+.panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(26,46,64,0.07);
+}
+
+.panel-hd {
+  background: var(--navy);
+  padding: 15px 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-hd .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+.panel-hd h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.panel-bd { padding: 26px 24px 28px; }
+
+/* ── FORM ── */
+.field { margin-bottom: 20px; }
+
+label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dark-gray);
+  margin-bottom: 7px;
+}
+label .note {
+  font-weight: 300;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11px;
+  color: var(--mid-gray);
+  margin-left: 5px;
+}
+
+.inp-wrap { position: relative; display: flex; align-items: center; }
+.pfx {
+  position: absolute; left: 12px;
+  font-size: 14px; color: var(--mid-gray);
+  pointer-events: none;
+}
+
+input[type="number"], input[type="text"], select {
+  width: 100%;
+  height: 43px;
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  font-family: 'Lato', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--offwhite);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  -moz-appearance: textfield;
+  appearance: none;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type="number"], input[type="text"] { padding: 0 12px 0 30px; }
+input[type="number"]:focus, input[type="text"]:focus, select:focus {
+  border-color: var(--sky);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(122,179,212,0.18);
+}
+
+select {
+  padding: 0 32px 0 12px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%238a9aa6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-color: var(--offwhite);
+}
+
+/* Range */
+.rdisplay {
+  font-size: 21px;
+  font-weight: 300;
+  color: var(--navy);
+  margin-bottom: 5px;
+}
+.rdisplay span { color: var(--sky); font-weight: 700; }
+
+input[type="range"] {
+  width: 100%; height: 5px;
+  accent-color: var(--sky);
+  cursor: pointer; border-radius: 3px;
+}
+.rlabels {
+  display: flex; justify-content: space-between;
+  font-size: 10.5px; color: var(--mid-gray); margin-top: 4px;
+}
+
+hr {
+  border: none; border-top: 1px solid var(--light-gray);
+  margin: 22px 0;
+}
+
+.calc-btn {
+  display: block; width: 100%; height: 47px;
+  background: linear-gradient(135deg, var(--navy) 0%, #2a4a6a 100%);
+  color: var(--white);
+  border: none; border-radius: 3px;
+  font-family: 'Lato', sans-serif;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  margin-top: 10px;
+}
+.calc-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.calc-btn:active { transform: translateY(0); }
+
+/* ── RIGHT COL ── */
+.right-col { display: flex; flex-direction: column; gap: 22px; }
+
+/* ── STAT CARDS ── */
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+
+.stat {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--sky);
+  border-radius: 4px;
+  padding: 16px 18px 14px;
+  box-shadow: 0 2px 8px rgba(26,46,64,0.05);
+}
+.stat.gold-top { border-top-color: var(--gold); }
+
+.slabel {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--mid-gray); margin-bottom: 7px;
+}
+.sval {
+  font-size: 22px; font-weight: 300;
+  color: var(--navy); line-height: 1;
+}
+.sval.up   { color: var(--green); }
+.sval.down { color: var(--red);   }
+.snote { font-size: 11px; color: var(--mid-gray); margin-top: 5px; }
+
+/* ── CHART CARD ── */
+.chart-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(26,46,64,0.07);
+}
+
+.chart-hd {
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--light-gray);
+  display: flex; align-items: flex-start;
+  justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.chart-hd h2 {
+  font-size: 18px; font-weight: 300; color: var(--navy);
+}
+.chart-hd .sub { font-size: 12px; color: var(--mid-gray); margin-top: 2px; }
+
+.legend { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 3px; }
+.leg-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--dark-gray); }
+.leg-swatch { width: 22px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+
+.chart-body {
+  padding: 22px 20px 16px;
+  position: relative; min-height: 320px;
+}
+
+.empty {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 300px; gap: 14px;
+  color: var(--mid-gray); text-align: center; padding: 30px;
+}
+.empty svg { opacity: 0.18; }
+.empty p { font-size: 14px; font-weight: 300; max-width: 260px; line-height: 1.75; }
+
+.chart-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--light-gray);
+  background: var(--offwhite);
+  font-size: 11px; color: var(--mid-gray);
+  font-style: italic; line-height: 1.65;
+}
+
+/* ── FOOTER ── */
+.site-footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.65);
+  padding: 40px 48px 28px;
+}
+.footer-grid {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 36px; padding-bottom: 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.footer-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.footer-logo svg { width: 42px; height: 42px; }
+.footer-logo-text .brand { font-size: 16px; font-weight: 900; color: var(--white); letter-spacing: 0.06em; text-transform: uppercase; }
+.footer-logo-text .tagline { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sky-light); margin-top: 2px; }
+
+.fcol h4 {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--sky-light); margin-bottom: 12px;
+}
+.fcol p, .fcol a {
+  font-size: 13px; color: rgba(255,255,255,0.55);
+  line-height: 1.85; text-decoration: none; display: block;
+}
+.fcol a:hover { color: var(--white); }
+
+.footer-bottom {
+  max-width: 1100px; margin: 20px auto 0;
+  display: flex; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+  font-size: 11px; color: rgba(255,255,255,0.35);
+}
+
+.footer-legal {
+  max-width: 1100px; margin: 12px auto 0;
+  font-size: 10.5px; color: rgba(255,255,255,0.28);
+  line-height: 1.7; font-style: italic;
+}
+
+@media (max-width: 900px) {
+  header, .hero, .sec-title, .wrap, .site-footer { padding-left: 20px; padding-right: 20px; }
+  header { height: 74px; }
+  nav a { padding: 0 10px; font-size: 12px; height: 74px; }
+  nav .login-btn { display: none; }
+  .logo-mark { width: 46px; height: 46px; }
+  .hero h1 { font-size: 28px; }
+  .wrap { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="accent-bar"></div>
+
+<!-- HEADER -->
+<header>
+  <a class="logo-link" href="https://www.pacnorthretirement.com/" target="_blank">
+    <img src="data:image/png;base64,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" alt="PacNorth Retirement Group" style="width:58px;height:58px;display:block;border-radius:4px;">
+    <div class="logo-text-group">
+      <div class="brand">PacNorth</div>
+      <div class="tagline">Retirement Group</div>
+    </div>
+  </a>
+
+  <nav>
+    <a href="https://www.pacnorthretirement.com/" target="_blank">Home</a>
+    <a href="https://www.pacnorthretirement.com/products-services" target="_blank" class="has-dd">Services</a>
+    <a href="https://www.pacnorthretirement.com/calculator-library" target="_blank" class="has-dd active">Learning Center</a>
+    <a href="https://www.pacnorthretirement.com/contact" target="_blank">Contact</a>
+    <a href="https://www.mystreetscape.com/auth/kestra/login" target="_blank" class="login-btn">Account View Login</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="breadcrumb">
+      <a href="#">Home</a><span>›</span>
+      <a href="#">Learning Center</a><span>›</span>
+      Retirement Savings Calculator
+    </div>
+    <h1>How Long Will Your <strong>Savings Last?</strong></h1>
+    <p>Project your retirement portfolio over time — accounting for rate of return, withdrawals, taxes, and inflation.</p>
+  </div>
+</div>
+
+<!-- SECTION TITLE -->
+<div class="sec-title">
+  <h2>Your <span>Retirement</span> Projection</h2>
+  <div class="rule"></div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap">
+
+  <!-- INPUT PANEL -->
+  <div class="panel">
+    <div class="panel-hd">
+      <div class="dot"></div>
+      <h3>Calculator Inputs</h3>
+    </div>
+    <div class="panel-bd">
+
+      <div class="field">
+        <label>Current Savings Balance</label>
+        <div class="inp-wrap">
+          <span class="pfx">$</span>
+          <input type="text" id="savings" value="500,000" inputmode="numeric" autocomplete="off"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Annual Rate of Return</label>
+        <div class="rdisplay"><span id="retDisp">6.00</span>%</div>
+        <input type="range" id="retRate" min="0" max="15" step="0.25" value="6"/>
+        <div class="rlabels"><span>0%</span><span>15%</span></div>
+      </div>
+
+      <hr/>
+
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:0;">Withdrawal Amount
+          <select id="wdMode" style="margin-left:8px;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;height:24px;padding:0 24px 0 7px;border-radius:3px;border:1px solid var(--border);background:var(--offwhite);color:var(--dark-gray);cursor:pointer;font-family:'Lato',sans-serif;" onchange="autoCalc()">
+            <option value="annual">Annual</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
+        <div class="inp-wrap">
+          <span class="pfx">$</span>
+          <input type="text" id="withdrawal" value="40,000" inputmode="numeric" autocomplete="off"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Federal Tax Bracket
+          <select id="taxMode" style="margin-left:8px;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;height:24px;padding:0 24px 0 7px;border-radius:3px;border:1px solid var(--border);background:var(--offwhite);color:var(--dark-gray);cursor:pointer;font-family:'Lato',sans-serif;" onchange="autoCalc()">
+            <option value="gross">Gross Withdrawal</option>
+            <option value="net">Net (Take-Home)</option>
+          </select>
+        </label>
+        <div class="inp-wrap">
+          <select id="taxBracket">
+            <option value="0.10">10% — Up to $11,600</option>
+            <option value="0.12">12% — $11,601–$47,150</option>
+            <option value="0.22">22% — $47,151–$100,525</option>
+            <option value="0.24" selected>24% — $100,526–$191,950</option>
+            <option value="0.32">32% — $191,951–$243,725</option>
+            <option value="0.35">35% — $243,726–$609,350</option>
+            <option value="0.37">37% — Over $609,350</option>
+          </select>
+        </div>
+        <div id="taxNote" style="font-size:11px;color:var(--mid-gray);margin-top:6px;line-height:1.5;"></div>
+      </div>
+
+      <hr/>
+
+      <div class="field">
+        <label>Inflation Rate</label>
+        <div class="rdisplay"><span id="infDisp">2.50</span>%</div>
+        <input type="range" id="infRate" min="0" max="8" step="0.25" value="2.5"/>
+        <div class="rlabels"><span>0%</span><span>8%</span></div>
+      </div>
+
+      <div class="field">
+        <label>Projection Period</label>
+        <div class="rdisplay"><span id="yrDisp">30</span> years</div>
+        <input type="range" id="years" min="5" max="50" step="1" value="30"/>
+        <div class="rlabels"><span>5 yrs</span><span>50 yrs</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="calculate()">Calculate Projection</button>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+
+    <div class="stats">
+      <div class="stat">
+        <div class="slabel">Balance — Year 10</div>
+        <div class="sval" id="s10">—</div>
+        <div class="snote" id="s10n">&nbsp;</div>
+      </div>
+      <div class="stat">
+        <div class="slabel">Balance — Year 20</div>
+        <div class="sval" id="s20">—</div>
+        <div class="snote" id="s20n">&nbsp;</div>
+      </div>
+      <div class="stat gold-top">
+        <div class="slabel">Funds Depleted</div>
+        <div class="sval" id="sd">—</div>
+        <div class="snote" id="sdn">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-hd">
+        <div>
+          <h2>Portfolio Balance Over Time</h2>
+          <div class="sub">Portfolio balance based on gross account withdrawals</div>
+        </div>
+        <div class="legend">
+          <div class="leg-item">
+            <div class="leg-swatch" style="background:#7ab3d4;"></div>
+            Portfolio Balance
+          </div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="empty" id="emptyState">
+          <svg width="54" height="46" viewBox="0 0 54 46" fill="none">
+            <rect x="2" y="30" width="10" height="14" rx="2" fill="#7ab3d4"/>
+            <rect x="16" y="20" width="10" height="24" rx="2" fill="#7ab3d4"/>
+            <rect x="30" y="10" width="10" height="34" rx="2" fill="#7ab3d4"/>
+            <rect x="44" y="2"  width="10" height="42" rx="2" fill="#7ab3d4"/>
+          </svg>
+          <p>Enter your information and click <strong>Calculate Projection</strong> to view your retirement forecast.</p>
+        </div>
+        <canvas id="myChart" style="display:none;"></canvas>
+      </div>
+      <div class="chart-foot">
+        For illustrative and educational purposes only. Does not constitute investment or tax advice. Projections assume constant rates and do not reflect actual investment results. Consult a PacNorth Retirement Group advisor for personalized guidance.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="fcol">
+      <div class="footer-logo">
+        <img src="data:image/png;base64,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" alt="PacNorth" style="width:42px;height:42px;display:block;border-radius:3px;">
+        <div class="footer-logo-text">
+          <div class="brand">PacNorth</div>
+          <div class="tagline">Retirement Group</div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:rgba(255,255,255,0.45); line-height:1.7;">Your expert in fiduciary guidance, serving individuals and plan sponsors across the Pacific Northwest.</p>
+    </div>
+    <div class="fcol">
+      <h4>Contact</h4>
+      <a href="mailto:info@pacnorthretirement.com">info@pacnorthretirement.com</a>
+      <a href="tel:5094433554">509-443-3554</a>
+      <p>Fax: 509-315-8960</p>
+    </div>
+    <div class="fcol">
+      <h4>Location</h4>
+      <p>16201 E Indiana Ave<br/>Suite 2280<br/>Spokane, WA 99216</p>
+      <h4 style="margin-top:16px;">Quick Links</h4>
+      <a href="https://www.pacnorthretirement.com/products-services" target="_blank">Services</a>
+      <a href="https://www.pacnorthretirement.com/team-member-01" target="_blank">Our Team</a>
+      <a href="https://www.pacnorthretirement.com/contact" target="_blank">Contact Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 PacNorth Retirement Group. All rights reserved.</p>
+    <p>Securities offered through Kestra Investment Services, LLC (Kestra IS), member FINRA/SIPC.</p>
+  </div>
+  <div class="footer-legal">
+    Investment Advisory Services offered through Kestra Advisory Services, LLC (Kestra AS), an affiliate of Kestra IS. PacNorth Retirement Group is not affiliated with Kestra IS or Kestra AS. This site is published for residents of the United States only.
+  </div>
+</footer>
+
+<script>
+// ── Comma formatting for text inputs ──
+function stripCommas(val) {
+  return parseFloat(val.replace(/,/g, '')) || 0;
+}
+function addCommas(val) {
+  const n = val.replace(/,/g, '').replace(/[^0-9]/g, '');
+  if (!n) return '';
+  return parseInt(n, 10).toLocaleString('en-US');
+}
+['savings','withdrawal'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', function() {
+    const pos = this.selectionStart;
+    const before = this.value.length;
+    this.value = addCommas(this.value);
+    const after = this.value.length;
+    this.setSelectionRange(pos + (after - before), pos + (after - before));
+    autoCalc();
+  });
+  el.addEventListener('blur', function() {
+    this.value = addCommas(this.value);
+  });
+});
+
+// ── Range live updates ──
+document.getElementById('retRate').addEventListener('input', function() {
+  document.getElementById('retDisp').textContent = parseFloat(this.value).toFixed(2);
+  autoCalc();
+});
+document.getElementById('infRate').addEventListener('input', function() {
+  document.getElementById('infDisp').textContent = parseFloat(this.value).toFixed(2);
+  autoCalc();
+});
+document.getElementById('years').addEventListener('input', function() {
+  document.getElementById('yrDisp').textContent = this.value;
+  autoCalc();
+});
+['taxBracket','wdMode','taxMode'].forEach(id => {
+  document.getElementById(id).addEventListener('input', autoCalc);
+  document.getElementById(id).addEventListener('change', autoCalc);
+});
+
+let chartInst = null;
+
+function fmt(n) {
+  if (n >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+  return '$' + Math.round(n).toLocaleString();
+}
+
+function autoCalc() { calculate(false); }
+
+function calculate(animate) {
+  if (animate === undefined) animate = true;
+  const savings  = stripCommas(document.getElementById('savings').value);
+  const ret      = parseFloat(document.getElementById('retRate').value)    / 100;
+  const wdInput  = stripCommas(document.getElementById('withdrawal').value);
+  const wdMode   = document.getElementById('wdMode').value;
+  const tax      = parseFloat(document.getElementById('taxBracket').value);
+  const taxMode  = document.getElementById('taxMode').value;
+  const inf      = parseFloat(document.getElementById('infRate').value)    / 100;
+  const yrs      = parseInt(document.getElementById('years').value);
+
+  // Convert monthly to annual
+  const annualWd = wdMode === 'monthly' ? wdInput * 12 : wdInput;
+
+  // Net/Gross toggle
+  let accountWithdrawal, takeHome;
+  if (taxMode === 'net') {
+    accountWithdrawal = annualWd / (1 - tax);
+    takeHome = annualWd;
+  } else {
+    accountWithdrawal = annualWd;
+    takeHome = annualWd * (1 - tax);
+  }
+
+  // Helper note
+  const wdLabel = wdMode === 'monthly' ? '/mo' : '/yr';
+  const note = document.getElementById('taxNote');
+  if (taxMode === 'net') {
+    note.innerHTML = `You take home <strong>${fmt(takeHome)}</strong>${wdLabel} &rarr; account withdraws <strong>${fmt(accountWithdrawal)}</strong>${wdLabel} before tax`;
+  } else {
+    note.innerHTML = `Account withdraws <strong>${fmt(accountWithdrawal)}</strong>${wdLabel} &rarr; you take home <strong>${fmt(takeHome)}</strong>${wdLabel} after tax`;
+  }
+
+  // Real rate of return (inflation-adjusted)
+  const realRet = (1 + ret) / (1 + inf) - 1;
+
+  const labels = [], dataG = [];
+  let bal = savings, depleteYr = null;
+
+  for (let y = 0; y <= yrs; y++) {
+    labels.push('Yr ' + y);
+    dataG.push(Math.max(bal, 0));
+    if (y < yrs) {
+      bal = bal * (1 + realRet) - accountWithdrawal;
+      if (bal <= 0 && depleteYr === null) depleteYr = y + 1;
+    }
+  }
+
+  // Stat cards
+  const v10 = yrs >= 10 ? dataG[10] : null;
+  const v20 = yrs >= 20 ? dataG[20] : null;
+
+  const s10 = document.getElementById('s10');
+  if (v10 !== null) {
+    s10.textContent = fmt(v10);
+    s10.className = 'sval ' + (v10 >= savings ? 'up' : v10 < savings*0.4 ? 'down' : '');
+    document.getElementById('s10n').textContent = v10 >= savings ? '↑ Growing' : '↓ Drawing down';
+  } else { s10.textContent = '—'; s10.className = 'sval'; document.getElementById('s10n').innerHTML = '&nbsp;'; }
+
+  const s20 = document.getElementById('s20');
+  if (v20 !== null) {
+    s20.textContent = fmt(v20);
+    s20.className = 'sval ' + (v20 >= savings ? 'up' : v20 < savings*0.25 ? 'down' : '');
+    document.getElementById('s20n').textContent = v20 >= savings ? '↑ Growing' : '↓ Drawing down';
+  } else { s20.textContent = '—'; s20.className = 'sval'; document.getElementById('s20n').innerHTML = '&nbsp;'; }
+
+  const sd = document.getElementById('sd');
+  if (depleteYr) {
+    sd.textContent = 'Year ' + depleteYr;
+    sd.className = 'sval down';
+    document.getElementById('sdn').textContent = 'Funds exhausted';
+  } else {
+    sd.textContent = 'Never';
+    sd.className = 'sval up';
+    document.getElementById('sdn').textContent = 'Within projection window';
+  }
+
+  // Chart
+  document.getElementById('emptyState').style.display = 'none';
+  const canvas = document.getElementById('myChart');
+  canvas.style.display = 'block';
+  if (chartInst) chartInst.destroy();
+
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 340);
+  grad.addColorStop(0, 'rgba(122,179,212,0.28)');
+  grad.addColorStop(1, 'rgba(122,179,212,0.01)');
+
+  chartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Portfolio Balance',
+        data: dataG,
+        borderColor: '#7ab3d4',
+        borderWidth: 2.5,
+        backgroundColor: grad,
+        fill: true,
+        tension: 0.38,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#7ab3d4',
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: animate ? { duration: 550, easing: 'easeInOutCubic' } : { duration: 0 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a2e40',
+          titleFont: { family: 'Lato', size: 12, weight: '700' },
+          bodyFont:  { family: 'Lato', size: 12 },
+          padding: 13, cornerRadius: 4,
+          callbacks: {
+            label: ctx => '  Portfolio Balance: ' + fmt(ctx.parsed.y)
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          border: { display: false },
+          ticks: { font: { family: 'Lato', size: 11 }, color: '#8a9aa6', maxTicksLimit: 11, maxRotation: 0 }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.04)' },
+          border: { display: false },
+          min: 0,
+          ticks: { font: { family: 'Lato', size: 11 }, color: '#8a9aa6', callback: v => fmt(v), maxTicksLimit: 7 }
+        }
+      }
+    }
+  });
+}
+
+calculate(true);
+</script>
+</body>
+</html>
